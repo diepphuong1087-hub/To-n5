@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Toán Lớp 4 - Bản Nâng Cấp</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for Math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind Config for Custom Colors & Fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Baloo 2"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#1e3a8a',
+                            yellow: '#ca8a04',
+                            pink: '#db2777',
+                            light: '#f0f9ff',
+                        }
+                    },
+                    boxShadow: {
+                        'fun': '0 4px 0 0 rgba(0,0,0,0.2)',
+                        'fun-active': '0 0px 0 0 rgba(0,0,0,0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f0f9ff; color: #333; }
+        .btn-fun { transition: all 0.1s ease-in-out; }
+        .btn-fun:active { transform: translateY(4px); box-shadow: 0 0px 0 0 rgba(0,0,0,0.2); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #ca8a04; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a16207; }
+        .katex { font-size: 1.15em; font-weight: bold; color: #1e3a8a; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useMemo } = React;
+
+        // --- CẤU TRÚC CHỦ ĐỀ ---
+        const TOPICS = [
+            { id: 1, title: "1. Phép nhân và phép chia" },
+            { id: 2, title: "2. Thống kê và xác suất" },
+            { id: 3, title: "3. Phân số" },
+            { id: 4, title: "4. Phép cộng, trừ phân số" },
+            { id: 5, title: "5. Phép nhân, phép chia phân số" },
+            { id: 6, title: "6. Ôn tập cuối năm" }
+        ];
+
+        // --- THUẬT TOÁN SINH CÂU HỎI (DYNAMIC GENERATION) ---
+        // Giúp đảm bảo CÓ ĐÚNG 180 CÂU (30 câu/chủ đề) và số liệu tự động thay đổi mỗi lần học
+        const generateAllQuestions = () => {
+            let all = [];
+            let id = 1;
+            const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+            const addQ = (tId, type, q, opts, ans, exp) => all.push({id: id++, topicId: tId, type, difficulty: "Thông hiểu", question: q, options: opts, answer: String(ans), explanation: exp});
+            const addFill = (tId, q, ans, exp) => all.push({id: id++, topicId: tId, type: "FillIn", difficulty: "Vận dụng", question: q, answer: String(ans), explanation: exp});
+            
+            // Helper tạo 4 đáp án trắc nghiệm không trùng lặp
+            const makeOpts = (ans, off1, off2, off3) => Array.from(new Set([ans, ans+off1, ans-off2, ans+off3].map(String))).concat([String(ans+off1+off2)]).slice(0,4).sort(()=>Math.random()-0.5);
+            const makeFracOpts = (n, d) => [`$\\frac{${n}}{${d}}$`, `$\\frac{${n+1}}{${d}}$`, `$\\frac{${n}}{${d+1}}$`, `$\\frac{${n+1}}{${d+2}}$`].sort(()=>Math.random()-0.5);
+
+            // Sinh dữ liệu theo chủ đề
+            for(let t=1; t<=6; t++) {
+                // 1. CHỦ ĐỀ 1: Nhân Chia
+                if (t === 1) {
+                    for(let i=0; i<10; i++) { // 10 MCQ Nhân
+                        let a = rand(10, 99), b = rand(11, 99);
+                        addQ(1, "MCQ", `Kết quả của phép tính $${a} \\times ${b}$ là:`, makeOpts(a*b, 10, 10, 100), a*b, `Đặt tính: $${a} \\times ${b} = ${a*b}$`);
+                    }
+                    for(let i=0; i<10; i++) { // 10 MCQ Chia
+                        let d = rand(10, 99), q = rand(11, 99);
+                        addQ(1, "MCQ", `Kết quả của phép tính $${d*q} \\div ${d}$ là:`, makeOpts(q, 1, 1, 10), q, `Thực hiện chia: $${d*q} \\div ${d} = ${q}$`);
+                    }
+                    for(let i=0; i<5; i++) { // 5 FillIn
+                        let a = rand(10, 50), b = rand(2, 9);
+                        addFill(1, `Tìm x biết: $x \\div ${b} = ${a}$ (Chỉ điền số)`, a*b, `$x = ${a} \\times ${b} = ${a*b}$`);
+                    }
+                }
+                
+                // 2. CHỦ ĐỀ 2: Thống kê & Xác suất
+                if (t === 2) {
+                    for(let i=0; i<10; i++) {
+                        let a = rand(10, 20), b = rand(21, 30), c = rand(31, 40);
+                        // Đảm bảo tổng 3 số luôn chia hết cho 3 để kết quả là số nguyên
+                        let rem = (a + b + c) % 3;
+                        if (rem !== 0) c += (3 - rem);
+                        
+                        let sum = a + b + c;
+                        let avg = sum / 3;
+                        addQ(2, "MCQ", `Trung bình cộng của $${a}$, $${b}$ và $${c}$ là:`, makeOpts(avg, 1, 2, 3), avg, `TBC = $(${a} + ${b} + ${c}) \\div 3 = ${avg}$`);
+                    }
+                    for(let i=0; i<10; i++) {
+                        let red = rand(3, 8), blue = rand(2, 5);
+                        addQ(2, "MCQ", `Trong hộp có ${red} bi đỏ và ${blue} bi xanh. Rút ngẫu nhiên 1 bi. Khả năng rút được bi vàng là:`, ["Chắc chắn", "Có thể", "Không thể", "Chưa biết"].sort(()=>Math.random()-0.5), "Không thể", `Vì trong hộp không có bi vàng nên "Không thể" rút được.`);
+                    }
+                    for(let i=0; i<5; i++) {
+                        let tbc = rand(15, 30);
+                        addFill(2, `Tổng của hai số là ${tbc * 2}. Trung bình cộng của hai số đó là:`, tbc, `Trung bình cộng = Tổng : 2 = $${tbc*2} \\div 2 = ${tbc}$`);
+                    }
+                }
+
+                // 3. CHỦ ĐỀ 3: Phân số
+                if (t === 3) {
+                    for(let i=0; i<20; i++) {
+                        let n = rand(1, 5), d = rand(n+1, 9), k = rand(2, 5);
+                        addQ(3, "MCQ", `Phân số rút gọn tối giản của $\\frac{${n*k}}{${d*k}}$ là:`, makeFracOpts(n, d), `$\\frac{${n}}{${d}}$`, `Chia cả tử và mẫu cho $${k}$.`);
+                    }
+                    for(let i=0; i<5; i++) {
+                        let a = rand(2, 5), b = rand(6, 9), k = rand(2,4);
+                        addFill(3, `Điền số thích hợp: $\\frac{${a*k}}{${b*k}} = \\frac{${a}}{...}$`, b, `Chia cả tử và mẫu cho $${k}$ ta được mẫu số là $${b}$.`);
+                    }
+                }
+
+                // 4. CHỦ ĐỀ 4: Cộng, trừ phân số
+                if (t === 4) {
+                    for(let i=0; i<20; i++) {
+                        let d = rand(5, 12), n1 = rand(1, 4), n2 = rand(1, 4);
+                        addQ(4, "MCQ", `Kết quả của $\\frac{${n1}}{${d}} + \\frac{${n2}}{${d}}$ là:`, makeFracOpts(n1+n2, d), `$\\frac{${n1+n2}}{${d}}$`, `Cộng hai tử số, giữ nguyên mẫu số.`);
+                    }
+                    for(let i=0; i<5; i++) {
+                        let d = rand(3, 7), a = rand(5, 9), b = rand(1, 3);
+                        addFill(4, `Tìm x biết: $x + \\frac{${b}}{${d}} = \\frac{${a}}{${d}}$ (Nhập tử số của x)`, a-b, `$x = \\frac{${a}}{${d}} - \\frac{${b}}{${d}} = \\frac{${a-b}}{${d}}$`);
+                    }
+                }
+
+                // 5. CHỦ ĐỀ 5: Nhân, chia phân số
+                if (t === 5) {
+                    for(let i=0; i<20; i++) {
+                        let a = rand(1,3), b = rand(4,7), c = rand(1,3), d = rand(4,7);
+                        addQ(5, "MCQ", `Tính: $\\frac{${a}}{${b}} \\times \\frac{${c}}{${d}}$ = ?`, makeFracOpts(a*c, b*d), `$\\frac{${a*c}}{${b*d}}$`, `Nhân tử với tử, mẫu với mẫu.`);
+                    }
+                    for(let i=0; i<5; i++) {
+                        let a = rand(2,5), b = rand(7,9), c = rand(2,5);
+                        addFill(5, `Tính diện tích hình chữ nhật có chiều dài $\\frac{${a}}{${b}}$ m, chiều rộng $\\frac{${c}}{${b}}$ m. (Nhập tử số của diện tích)`, a*c, `Diện tích: $\\frac{${a}}{${b}} \\times \\frac{${c}}{${b}} = \\frac{${a*c}}{${b*b}}$`);
+                    }
+                }
+
+                // 6. CHỦ ĐỀ 6: Ôn tập
+                if (t === 6) {
+                    for(let i=0; i<20; i++) {
+                        let a = rand(10,50), b = rand(10,50);
+                        // Đảm bảo tổng 2 số luôn chia hết cho 2
+                        if ((a + b) % 2 !== 0) b += 1;
+                        
+                        let avg = (a + b) / 2;
+                        addQ(6, "MCQ", `Số trung bình cộng của $${a}$ và $${b}$ là:`, makeOpts(avg, 1, 2, 5), avg, `TBC = $(${a} + ${b}) \\div 2 = ${avg}$`);
+                    }
+                    for(let i=0; i<5; i++) {
+                        let kg = rand(2, 9);
+                        addFill(6, `Đổi đơn vị: $${kg}$ kg = ... gam`, kg*1000, `$1$ kg = $1000$ g nên $${kg}$ kg = $${kg*1000}$ g`);
+                    }
+                }
+            }
+
+            // Dữ liệu 30 Bài Toán Đố Tự Luận (5 câu mỗi chủ đề)
+            const tuLuanData = [
+                // T1
+                {tId: 1, q: "Một cửa hàng nhập về 120 thùng mì, mỗi thùng có 30 gói. Cửa hàng đã bán được một nửa số mì đó. Hỏi cửa hàng đã bán bao nhiêu gói mì?", a: "1800 gói", e: "Tổng số gói mì nhập về là: $120 \\times 30 = 3600$ (gói). Số gói mì đã bán là: $3600 \\div 2 = 1800$ (gói)."},
+                {tId: 1, q: "Người ta xếp 1450 quyển sách vào các giá sách, mỗi giá sách chứa được 50 quyển. Hỏi cần bao nhiêu giá sách?", a: "29 giá sách", e: "Số giá sách cần dùng là: $1450 \\div 50 = 29$ (giá)."},
+                {tId: 1, q: "Khối lớp 4 có 8 lớp, mỗi lớp 32 học sinh. Khối 5 có 7 lớp, mỗi lớp 35 học sinh. Hỏi cả 2 khối có bao nhiêu học sinh?", a: "501 học sinh", e: "Lớp 4: $8 \\times 32 = 256$. Lớp 5: $7 \\times 35 = 245$. Tổng: $256 + 245 = 501$."},
+                {tId: 1, q: "Mua 15 quyển vở hết 120000 đồng. Hỏi mua 25 quyển vở như thế hết bao nhiêu tiền?", a: "200000 đồng", e: "Giá 1 quyển: $120000 \\div 15 = 8000$ (đồng). Giá 25 quyển: $8000 \\times 25 = 200000$ (đồng)."},
+                {tId: 1, q: "Một mảnh vườn hình chữ nhật có chiều dài 25m, chiều rộng kém chiều dài 10m. Tính diện tích mảnh vườn.", a: "375 m2", e: "Chiều rộng: $25 - 10 = 15$ (m). Diện tích: $25 \\times 15 = 375$ ($m^2$)."},
+                // T2
+                {tId: 2, q: "Lớp 4A quyên góp 45 quyển sách, 4B quyên góp 50 quyển, 4C quyên góp 43 quyển. Hỏi trung bình mỗi lớp quyên góp được bao nhiêu quyển sách?", a: "46 quyển", e: "Trung bình: $(45 + 50 + 43) \\div 3 = 138 \\div 3 = 46$ (quyển)."},
+                {tId: 2, q: "Tháng một bán được 120 chiếc xe, tháng hai bán được 150 chiếc, tháng ba bán 180 chiếc. Trung bình mỗi tháng bán được bao nhiêu chiếc?", a: "150 chiếc", e: "Trung bình: $(120 + 150 + 180) \\div 3 = 450 \\div 3 = 150$."},
+                {tId: 2, q: "Gieo một con xúc xắc 1 lần. Khả năng xuất hiện mặt 7 chấm là gì? (Chắc chắn / Có thể / Không thể)", a: "Không thể", e: "Vì xúc xắc chỉ có các mặt từ 1 đến 6 chấm."},
+                {tId: 2, q: "Một hộp có 5 bi xanh và 5 bi đỏ. Nhắm mắt bốc 1 viên bi, khả năng bốc được bi đỏ là gì?", a: "Có thể", e: "Vì trong hộp có bi đỏ nên ta 'Có thể' bốc được bi đỏ."},
+                {tId: 2, q: "Trung bình cộng của hai số là 45. Biết số thứ nhất là 50. Tìm số thứ hai.", a: "40", e: "Tổng hai số: $45 \\times 2 = 90$. Số thứ hai: $90 - 50 = 40$."},
+                // T3
+                {tId: 3, q: "Mẹ mua một hộp bánh có 12 cái. An ăn hết $\\frac{1}{3}$ số bánh đó. Hỏi An đã ăn bao nhiêu cái bánh?", a: "4 cái", e: "Số bánh An đã ăn là: $12 \\times \\frac{1}{3} = 4$ (cái)."},
+                {tId: 3, q: "So sánh hai phân số $\\frac{3}{5}$ và $\\frac{4}{5}$. Giải thích ngắn gọn.", a: "3/5 < 4/5", e: "Hai phân số có cùng mẫu số là 5, tử số $3 < 4$ nên $\\frac{3}{5} < \\frac{4}{5}$."},
+                {tId: 3, q: "Rút gọn phân số $\\frac{24}{36}$ về phân số tối giản.", a: "2/3", e: "Chia cả tử và mẫu cho Ước chung lớn nhất là 12: $\\frac{24 \\div 12}{36 \\div 12} = \\frac{2}{3}$."},
+                {tId: 3, q: "Một rổ cam có 20 quả. Biết $\\frac{2}{5}$ số cam trong rổ bị hỏng. Hỏi có bao nhiêu quả cam hỏng?", a: "8 quả", e: "Số cam hỏng là: $20 \\times \\frac{2}{5} = 8$ (quả)."},
+                {tId: 3, q: "Tìm phân số lớn hơn trong 2 phân số: $\\frac{1}{2}$ và $\\frac{1}{3}$.", a: "1/2", e: "Hai phân số có cùng tử số, mẫu số nhỏ hơn thì phân số lớn hơn. Do $2 < 3$ nên $\\frac{1}{2} > \\frac{1}{3}$."},
+                // T4
+                {tId: 4, q: "Vòi thứ nhất chảy được $\\frac{1}{4}$ bể, vòi thứ hai chảy được $\\frac{2}{4}$ bể. Hỏi cả hai vòi chảy được bao nhiêu phần bể?", a: "3/4 bể", e: "Cả hai vòi chảy được: $\\frac{1}{4} + \\frac{2}{4} = \\frac{3}{4}$ (bể)."},
+                {tId: 4, q: "Một tấm vải dài $\\frac{5}{6}$ m. Người ta cắt đi $\\frac{1}{6}$ m. Hỏi tấm vải còn lại bao nhiêu mét?", a: "4/6 m (hay 2/3 m)", e: "Tấm vải còn lại: $\\frac{5}{6} - \\frac{1}{6} = \\frac{4}{6} = \\frac{2}{3}$ (m)."},
+                {tId: 4, q: "Sáng Lan uống $\\frac{1}{3}$ lít sữa, chiều uống thêm $\\frac{1}{6}$ lít. Tính tổng số sữa Lan đã uống.", a: "1/2 lít", e: "Quy đồng mẫu số: $\\frac{1}{3} = \\frac{2}{6}$. Tổng: $\\frac{2}{6} + \\frac{1}{6} = \\frac{3}{6} = \\frac{1}{2}$ (lít)."},
+                {tId: 4, q: "Cả một đoạn đường dài 1 (đơn vị). Ngày 1 làm được $\\frac{1}{5}$, ngày 2 làm được $\\frac{2}{5}$. Còn lại bao nhiêu phần đoạn đường chưa làm?", a: "2/5 đoạn đường", e: "Đã làm: $\\frac{1}{5} + \\frac{2}{5} = \\frac{3}{5}$. Còn lại: $1 - \\frac{3}{5} = \\frac{2}{5}$."},
+                {tId: 4, q: "Tính hợp lý: $\\frac{2}{7} + \\frac{4}{9} + \\frac{5}{7}$", a: "1 + 4/9 = 13/9", e: "$(\\frac{2}{7} + \\frac{5}{7}) + \\frac{4}{9} = \\frac{7}{7} + \\frac{4}{9} = 1 + \\frac{4}{9} = \\frac{13}{9}$."},
+                // T5
+                {tId: 5, q: "Tính diện tích hình chữ nhật có chiều dài $\\frac{3}{4}$ m và chiều rộng $\\frac{2}{5}$ m.", a: "6/20 m2 (hay 3/10 m2)", e: "Diện tích: $\\frac{3}{4} \\times \\frac{2}{5} = \\frac{6}{20} = \\frac{3}{10}$ ($m^2$)."},
+                {tId: 5, q: "Một mảnh giấy dài $\\frac{4}{5}$ m được chia đều thành 2 phần. Chiều dài mỗi phần là bao nhiêu?", a: "2/5 m", e: "Mỗi phần dài: $\\frac{4}{5} \\div 2 = \\frac{4}{10} = \\frac{2}{5}$ (m)."},
+                {tId: 5, q: "Tính: $\\frac{3}{8} \\times \\frac{4}{3}$ rồi rút gọn.", a: "1/2", e: "$\\frac{3 \\times 4}{8 \\times 3} = \\frac{12}{24} = \\frac{1}{2}$."},
+                {tId: 5, q: "Một chai chứa $\\frac{3}{4}$ lít mật ong. Nếu chia đều cho 3 lọ nhỏ thì mỗi lọ được bao nhiêu phần lít?", a: "1/4 lít", e: "Mỗi lọ được: $\\frac{3}{4} \\div 3 = \\frac{3}{12} = \\frac{1}{4}$ (lít)."},
+                {tId: 5, q: "Tìm x biết: $x \\times \\frac{1}{2} = \\frac{3}{4}$", a: "3/2", e: "$x = \\frac{3}{4} \\div \\frac{1}{2} = \\frac{3}{4} \\times \\frac{2}{1} = \\frac{6}{4} = \\frac{3}{2}$."},
+                // T6
+                {tId: 6, q: "Tổng của hai số là 150, hiệu của chúng là 50. Tìm số lớn.", a: "100", e: "Số lớn = (Tổng + Hiệu) $\\div$ 2 = $(150 + 50) \\div 2 = 100$."},
+                {tId: 6, q: "Mẹ hơn con 25 tuổi. Tuổi mẹ bằng $\\frac{7}{2}$ tuổi con. Tính tuổi mẹ.", a: "35 tuổi", e: "Hiệu số phần bằng nhau: $7 - 2 = 5$ (phần). Tuổi mẹ: $25 \\div 5 \\times 7 = 35$ (tuổi)."},
+                {tId: 6, q: "Một thửa ruộng hình chữ nhật có chu vi là 120m, chiều rộng bằng $\\frac{1}{2}$ chiều dài. Tính diện tích thửa ruộng.", a: "800 m2", e: "Nửa chu vi (tổng): $120 \\div 2 = 60$. Tổng số phần: $1+2=3$. Chiều dài: $60 \\div 3 \\times 2 = 40$. Chiều rộng: $20$. Diện tích: $40 \\times 20 = 800$."},
+                {tId: 6, q: "Tính giá trị biểu thức: $120 \\times 5 - 100 \\div 4$", a: "575", e: "Thực hiện nhân chia trước: $120 \\times 5 = 600$; $100 \\div 4 = 25$. Kết quả: $600 - 25 = 575$."},
+                {tId: 6, q: "Một đội công nhân 5 người làm xong đoạn đường trong 10 ngày. Hỏi 10 người làm xong đoạn đường đó trong mấy ngày? (Biết sức làm như nhau)", a: "5 ngày", e: "Số người tăng gấp đôi ($10 \\div 5 = 2$) nên thời gian làm sẽ giảm đi một nửa: $10 \\div 2 = 5$ (ngày)."}
+            ];
+
+            tuLuanData.forEach(tl => {
+                all.push({id: id++, topicId: tl.tId, type: "TuLuan", difficulty: "Tổng hợp", question: tl.q, answer: tl.a, explanation: tl.e});
+            });
+
+            return all;
+        };
+
+        // --- COMPONENTS ---
+
+        // Khối render Toán học thông minh (tìm cú pháp $ ... $)
+        const MathText = ({ text }) => {
+            const containerRef = useRef(null);
+            
+            useEffect(() => {
+                if (containerRef.current) {
+                    if (!text.includes('$')) {
+                        containerRef.current.innerText = text;
+                        return;
+                    }
+                    const parts = text.split(/(\$.*?\$)/g);
+                    containerRef.current.innerHTML = '';
+                    parts.forEach(part => {
+                        if (part.startsWith('$') && part.endsWith('$')) {
+                            const span = document.createElement('span');
+                            const mathStr = part.slice(1, -1);
+                            try {
+                                katex.render(mathStr, span, { throwOnError: false, displayMode: false });
+                            } catch(e) { span.innerText = mathStr; }
+                            containerRef.current.appendChild(span);
+                        } else {
+                            containerRef.current.appendChild(document.createTextNode(part));
+                        }
+                    });
+                }
+            }, [text]);
+
+            return <span ref={containerRef} className="inline-block align-middle leading-relaxed"></span>;
+        };
+
+        const Button = ({ children, onClick, variant = 'blue', className = '', disabled = false }) => {
+            const colors = {
+                blue: 'bg-brand-blue text-white hover:bg-blue-900',
+                yellow: 'bg-brand-yellow text-white hover:bg-yellow-700',
+                pink: 'bg-brand-pink text-white hover:bg-pink-700',
+                white: 'bg-white text-brand-blue border-2 border-brand-blue hover:bg-gray-50',
+                success: 'bg-green-500 text-white hover:bg-green-600',
+                error: 'bg-red-500 text-white hover:bg-red-600'
+            };
+            return (
+                <button onClick={onClick} disabled={disabled} className={`font-bold py-3 px-6 rounded-2xl shadow-fun btn-fun text-lg md:text-xl flex items-center justify-center gap-2 ${colors[variant]} ${disabled ? 'opacity-50 cursor-not-allowed shadow-none transform-none' : ''} ${className}`}>
+                    {children}
+                </button>
+            );
+        };
+
+        // --- LOẠI CÂU HỎI 1: TRẮC NGHIỆM ---
+        const MCQQuestion = ({ question, currentAnswer, onChange }) => {
+            return (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                    {question.options.map((opt, idx) => {
+                        const isSelected = currentAnswer === opt;
+                        return (
+                            <button key={idx} onClick={() => onChange(opt)}
+                                className={`p-4 rounded-2xl border-4 text-xl font-bold transition-all
+                                    ${!isSelected ? 'bg-white border-brand-blue text-brand-blue shadow-fun hover:bg-blue-50' : 'bg-yellow-100 border-brand-yellow text-brand-yellow shadow-fun-active translate-y-1'}
+                                `}>
+                                <MathText text={opt} />
+                            </button>
+                        );
+                    })}
+                </div>
+            );
+        };
+
+        // --- LOẠI CÂU HỎI 2: ĐIỀN KHUYẾT ---
+        const FillInQuestion = ({ question, currentAnswer, onChange }) => {
+            return (
+                <div className="mt-6 flex flex-col items-center">
+                    <input 
+                        type="text" value={currentAnswer || ''} onChange={(e) => onChange(e.target.value)}
+                        placeholder="Nhập câu trả lời của em..."
+                        className="w-full max-w-md p-4 text-2xl text-center border-4 border-brand-blue rounded-2xl focus:outline-none focus:border-brand-pink text-brand-blue font-bold shadow-inner"
+                    />
+                </div>
+            );
+        };
+
+        // --- LOẠI CÂU HỎI 3: TỰ LUẬN ---
+        const TuLuanQuestion = ({ question, currentAnswer, onChange }) => {
+            return (
+                <div className="mt-6 flex flex-col items-center w-full">
+                    <textarea
+                        value={currentAnswer || ''} onChange={(e) => onChange(e.target.value)}
+                        placeholder="Em hãy giải nháp ra vở và ghi kết quả, hoặc tóm tắt bài giải vào đây nhé..."
+                        className="w-full p-4 text-xl border-4 border-brand-blue rounded-2xl focus:outline-none focus:border-brand-pink text-brand-blue font-bold shadow-inner h-40 resize-none"
+                    />
+                </div>
+            );
+        };
+
+        // --- ỨNG DỤNG CHÍNH ---
+        const App = () => {
+            const [view, setView] = useState('home');
+            const [activeQuestions, setActiveQuestions] = useState([]);
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [quizTitle, setQuizTitle] = useState("");
+            
+            // State lưu trữ bài làm
+            const [answers, setAnswers] = useState({}); 
+            const [tuLuanScores, setTuLuanScores] = useState({});
+            const [score, setScore] = useState(0);
+
+            // Sinh dữ liệu ĐỘNG một lần duy nhất lúc khởi tạo app
+            const questionBank = useMemo(() => generateAllQuestions(), []);
+
+            const startQuiz = (questionsToPlay, title) => {
+                if (questionsToPlay.length === 0) return;
+                setActiveQuestions(questionsToPlay);
+                setQuizTitle(title);
+                setCurrentQIndex(0);
+                setAnswers({}); // Xóa bài làm cũ
+                setTuLuanScores({}); // Xóa điểm tự luận cũ
+                setScore(0);
+                setView('quiz');
+            };
+
+            const startTopic = (topicId, topicTitle) => {
+                const qList = questionBank.filter(q => q.topicId === topicId);
+                startQuiz([...qList].sort(() => Math.random() - 0.5), topicTitle);
+            };
+
+            const startRandom10 = () => {
+                const shuffled = [...questionBank].sort(() => 0.5 - Math.random());
+                startQuiz(shuffled.slice(0, 10), "Thử thách 10 câu ngẫu nhiên 🌟");
+            };
+
+            const handleAnswerChange = (val) => {
+                setAnswers(prev => ({...prev, [currentQIndex]: val}));
+            };
+
+            const nextQuestion = () => {
+                if (currentQIndex + 1 < activeQuestions.length) {
+                    setCurrentQIndex(prev => prev + 1);
+                }
+            };
+
+            const previousQuestion = () => {
+                if (currentQIndex > 0) {
+                    setCurrentQIndex(prev => prev - 1);
+                }
+            };
+
+            const submitQuiz = () => {
+                let autoScore = 0;
+                activeQuestions.forEach((q, idx) => {
+                    if (q.type === 'MCQ' || q.type === 'FillIn') {
+                        const userAns = answers[idx] ? String(answers[idx]).trim().toLowerCase() : "";
+                        const correctAns = String(q.answer).trim().toLowerCase();
+                        if (userAns === correctAns) {
+                            autoScore++;
+                        }
+                    }
+                });
+                setScore(autoScore);
+                setView('result');
+            };
+
+            // MÀN HÌNH CHÍNH
+            if (view === 'home') {
+                return (
+                    <div className="min-h-screen p-6 md:p-12 flex flex-col items-center max-w-4xl mx-auto">
+                        <div className="text-center mb-10">
+                            <h1 className="text-4xl md:text-5xl font-extrabold text-brand-blue mb-4 drop-shadow-sm">
+                                📚 Ôn Tập Toán Lớp 4
+                            </h1>
+                            <p className="text-xl text-gray-600 font-medium">Hoàn thành toàn bộ bài kiểm tra rồi mới xem điểm nhé!</p>
+                        </div>
+
+                        <div className="w-full bg-white p-8 rounded-3xl shadow-xl border-t-4 border-brand-yellow mb-8">
+                            <Button onClick={startRandom10} variant="yellow" className="text-2xl py-4 mb-8 w-full">
+                                🚀 Bắt Đầu Học Ngay (10 Câu Ngẫu Nhiên)
+                            </Button>
+
+                            <h2 className="text-2xl font-bold text-brand-pink mb-6 flex items-center gap-2">
+                                <span>🎯</span> Chọn chủ đề (Mỗi chủ đề có đúng 30 câu):
+                            </h2>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {TOPICS.map(topic => (
+                                    <div key={topic.id} className="border-2 border-blue-100 bg-blue-50 rounded-2xl p-4 flex flex-col justify-between hover:border-brand-blue transition-colors">
+                                        <h3 className="text-xl font-bold text-brand-blue mb-2">{topic.title}</h3>
+                                        <p className="text-sm text-gray-600 mb-4 font-semibold">20 Trắc nghiệm • 5 Điền • 5 Tự luận</p>
+                                        <Button onClick={() => startTopic(topic.id, topic.title)} variant="blue" className="py-2 text-lg">
+                                            Vào làm bài ✏️
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // MÀN HÌNH KẾT QUẢ & XEM LẠI BÀI LÀM
+            if (view === 'result') {
+                const totalFinalScore = score + Object.values(tuLuanScores).filter(v => v).length;
+                const maxScore = activeQuestions.length;
+                const ratio = totalFinalScore / maxScore;
+                
+                let msg = "Tuyệt vời! Em là một thiên tài Toán học! 🏆";
+                let color = "text-brand-pink";
+                let img = "🎉";
+                if (ratio < 0.5) {
+                    msg = "Cố gắng lên nhé! Xem lại đáp án bên dưới để rút kinh nghiệm! 💪"; color = "text-brand-yellow"; img = "📚";
+                } else if (ratio < 0.8) {
+                    msg = "Khá lắm! Em đang làm rất tốt! 🌟"; color = "text-brand-blue"; img = "👍";
+                }
+
+                return (
+                    <div className="min-h-screen p-4 md:p-8 flex flex-col items-center">
+                        <div className="bg-white p-8 rounded-3xl shadow-xl text-center max-w-2xl w-full border-t-8 border-brand-blue mb-8">
+                            <div className="text-6xl mb-4">{img}</div>
+                            <h2 className="text-3xl font-bold mb-2">Kết quả của em:</h2>
+                            <p className={`text-6xl font-black mb-4 ${color}`}>{totalFinalScore} / {maxScore}</p>
+                            <p className="text-xl font-medium text-gray-600 mb-6">{msg}</p>
+                            <Button onClick={() => setView('home')} variant="blue" className="mx-auto w-64">Về Trang Chủ 🏠</Button>
+                        </div>
+
+                        <div className="w-full max-w-4xl">
+                            <h3 className="text-2xl font-bold text-brand-blue mb-6 border-b-4 border-brand-yellow inline-block pb-2">Chi tiết bài làm:</h3>
+                            {activeQuestions.map((q, idx) => {
+                                const userAns = answers[idx] ? String(answers[idx]).trim() : "Chưa trả lời";
+                                const isAutoGraded = q.type === 'MCQ' || q.type === 'FillIn';
+                                const isCorrect = isAutoGraded && userAns.toLowerCase() === String(q.answer).trim().toLowerCase();
+
+                                return (
+                                    <div key={idx} className={`bg-white rounded-2xl shadow-md p-6 mb-6 border-l-8 ${isAutoGraded ? (isCorrect ? 'border-green-500' : 'border-red-500') : 'border-brand-yellow'}`}>
+                                        <div className="flex justify-between items-start mb-4">
+                                            <span className="font-bold text-gray-500 text-lg">Câu {idx + 1} ({q.type === 'MCQ' ? 'Trắc nghiệm' : q.type === 'FillIn' ? 'Điền khuyết' : 'Tự luận'})</span>
+                                            {isAutoGraded ? (
+                                                <span className={`px-4 py-1 rounded-full text-sm font-bold ${isCorrect ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                                                    {isCorrect ? '✅ Đúng' : '❌ Sai'}
+                                                </span>
+                                            ) : (
+                                                <span className="px-4 py-1 rounded-full text-sm font-bold bg-yellow-100 text-yellow-700">Tự chấm điểm</span>
+                                            )}
+                                        </div>
+                                        <h4 className="text-xl font-bold text-gray-800 mb-4"><MathText text={q.question} /></h4>
+                                        
+                                        <div className="bg-gray-50 p-4 rounded-xl mb-4 border border-gray-200">
+                                            <p className="mb-2"><span className="font-semibold text-gray-600">Câu trả lời của em: </span> 
+                                                <span className={`font-bold whitespace-pre-wrap ${isAutoGraded ? (isCorrect ? 'text-green-600' : 'text-red-600') : 'text-brand-blue'}`}>
+                                                    <MathText text={userAns} />
+                                                </span>
+                                            </p>
+                                            <p><span className="font-semibold text-gray-600">Đáp án đúng: </span> 
+                                                <span className="font-bold text-brand-pink"><MathText text={q.answer} /></span>
+                                            </p>
+                                        </div>
+
+                                        <div className="text-gray-700 text-lg">
+                                            <span className="font-bold underline text-brand-blue">Giải thích:</span> <br/>
+                                            <MathText text={q.explanation || "Không có lời giải chi tiết."} />
+                                        </div>
+
+                                        {/* Phần tự chấm điểm cho Tự luận */}
+                                        {q.type === 'TuLuan' && (
+                                            <div className="mt-4 p-4 border-2 border-brand-yellow bg-yellow-50 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
+                                                <span className="font-bold text-brand-yellow">Dựa vào lời giải mẫu, em đã làm đúng hay sai?</span>
+                                                {tuLuanScores[idx] === undefined ? (
+                                                    <div className="flex gap-2 w-full md:w-auto">
+                                                        <Button onClick={() => setTuLuanScores(prev => ({...prev, [idx]: true}))} variant="success" className="py-2 px-4 text-sm flex-1">Đúng (+1)</Button>
+                                                        <Button onClick={() => setTuLuanScores(prev => ({...prev, [idx]: false}))} variant="error" className="py-2 px-4 text-sm flex-1">Sai (0)</Button>
+                                                    </div>
+                                                ) : (
+                                                    <span className={`font-bold px-4 py-2 rounded-xl border-2 ${tuLuanScores[idx] ? 'bg-green-100 border-green-400 text-green-800' : 'bg-red-100 border-red-400 text-red-800'}`}>
+                                                        Đã tự cộng điểm: {tuLuanScores[idx] ? 'Đúng (+1 điểm)' : 'Sai (0 điểm)'}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                )
+                            })}
+                        </div>
+                        <Button onClick={() => setView('home')} variant="blue" className="mt-8 mx-auto w-64">Về Trang Chủ 🏠</Button>
+                    </div>
+                );
+            }
+
+            // MÀN HÌNH LÀM BÀI (Không hiện đáp án ngay)
+            const q = activeQuestions[currentQIndex];
+            const progress = ((currentQIndex) / activeQuestions.length) * 100;
+            const currentAns = answers[currentQIndex];
+            const isLastQuestion = currentQIndex === activeQuestions.length - 1;
+
+            return (
+                <div className="min-h-screen p-4 md:p-8 flex flex-col items-center">
+                    <div className="w-full max-w-4xl flex justify-between items-center mb-6">
+                        <button onClick={() => setView('home')} className="text-gray-500 font-bold hover:text-brand-pink transition-colors">
+                            ← Thoát
+                        </button>
+                        <h2 className="text-xl font-bold text-brand-blue truncate px-4 hidden md:block">{quizTitle}</h2>
+                        <div className="text-brand-yellow font-bold bg-yellow-100 px-4 py-1 rounded-full whitespace-nowrap">
+                            Câu {currentQIndex + 1} / {activeQuestions.length}
+                        </div>
+                    </div>
+
+                    <div className="w-full max-w-4xl bg-gray-200 rounded-full h-3 mb-8 overflow-hidden">
+                        <div className="bg-brand-yellow h-3 rounded-full transition-all duration-300 ease-out" style={{ width: `${progress}%` }}></div>
+                    </div>
+
+                    <div className="w-full max-w-4xl bg-white rounded-3xl shadow-xl p-6 md:p-10 border-t-4 border-brand-pink relative min-h-[500px] flex flex-col">
+                        <div className="flex justify-between items-start mb-6">
+                            <span className="px-3 py-1 bg-blue-100 text-brand-blue rounded-full text-sm font-bold border-2 border-blue-300">
+                                Dạng: {q.type === 'MCQ' ? 'Trắc nghiệm' : q.type === 'FillIn' ? 'Điền khuyết' : 'Tự luận'}
+                            </span>
+                        </div>
+
+                        <h3 className="text-2xl md:text-3xl font-extrabold text-gray-800 mb-8 leading-relaxed">
+                            <MathText text={q.question} />
+                        </h3>
+
+                        <div className="flex-grow">
+                            {q.type === 'MCQ' && <MCQQuestion key={`q-${currentQIndex}`} question={q} currentAnswer={currentAns} onChange={handleAnswerChange} />}
+                            {q.type === 'FillIn' && <FillInQuestion key={`q-${currentQIndex}`} question={q} currentAnswer={currentAns} onChange={handleAnswerChange} />}
+                            {q.type === 'TuLuan' && <TuLuanQuestion key={`q-${currentQIndex}`} question={q} currentAnswer={currentAns} onChange={handleAnswerChange} />}
+                        </div>
+
+                        <div className="mt-8 flex justify-between border-t-2 border-gray-100 pt-6 gap-4">
+                            <Button onClick={previousQuestion} variant="white" disabled={currentQIndex === 0} className="w-1/3 md:w-40">
+                                ⬅️ Quay lại
+                            </Button>
+                            
+                            {isLastQuestion ? (
+                                <Button onClick={submitQuiz} variant="pink" className="w-2/3 md:w-40 animate-pulse">
+                                    Nộp bài 📥
+                                </Button>
+                            ) : (
+                                <Button onClick={nextQuestion} variant="blue" className="w-2/3 md:w-40">
+                                    Tiếp tục ➡️
+                                </Button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
